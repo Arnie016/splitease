@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, TextProps, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import Colors from '@/constants/Colors';
+import { getColors } from '@/utils/theme';
 
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
@@ -17,12 +17,14 @@ export function ThemedText({
   ...rest
 }: ThemedTextProps) {
   const colorScheme = useColorScheme();
+  const colors = getColors(colorScheme);
   const color = colorScheme === 'dark' ? darkColor : lightColor;
+  const resolvedColor = color ?? colors.text;
 
   return (
     <Text
       style={[
-        { color },
+        { color: resolvedColor },
         type === 'default' ? styles.default : undefined,
         type === 'title' ? styles.title : undefined,
         type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,
@@ -39,28 +41,23 @@ const styles = StyleSheet.create({
   default: {
     fontSize: 16,
     lineHeight: 24,
-    color: Colors.light.text,
   },
   defaultSemiBold: {
     fontSize: 16,
     lineHeight: 24,
     fontWeight: '600',
-    color: Colors.light.text,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
     lineHeight: 32,
-    color: Colors.light.text,
   },
   subtitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: Colors.light.text,
   },
   link: {
     lineHeight: 30,
     fontSize: 16,
-    color: Colors.light.tint,
   },
 });

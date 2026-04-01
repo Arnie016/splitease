@@ -1,40 +1,99 @@
-import { useState, useEffect } from 'react';
-import { Expense, Group, Activity } from '@/types';
+import { useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Activity, BalanceSummary, Expense, Group, StoredExpensesState } from '@/types';
+import { mockActivities, mockExpenses, mockGroups, mockUser } from '@/constants/data';
+
+const STORAGE_KEY = 'splitease:expenses-state';
+
+const initialState: StoredExpensesState = {
+  expenses: mockExpenses,
+  groups: mockGroups,
+  activities: mockActivities,
+};
 
 export function useExpenses() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [activities, setActivities] = useState<Activity[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>(initialState.expenses);
+  const [groups, setGroups] = useState<Group[]>(initialState.groups);
+  const [activities, setActivities] = useState<Activity[]>(initialState.activities);
+  const [loading, setLoading] = useState(true);
 
-  // Calculate balances
-  const calculateBalances = () => {
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadState() {
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return;
+        }
+
+        const parsed = JSON.parse(raw) as StoredExpensesState;
+        if (!mounted) {
+          return;
+        }
+
+        setExpenses(parsed.expenses ?? initialState.expenses);
+        setGroups(parsed.groups ?? initialState.groups);
+        setActivities(parsed.activities ?? initialState.activities);
+      } catch (error) {
+        console.warn('Failed to load local expense state.', error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadState();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+
+    const state: StoredExpensesState = { expenses, groups, activities };
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch((error) => {
+      console.warn('Failed to persist local expense state.', error);
+    });
+  }, [activities, expenses, groups, loading]);
+
+  const balances = useMemo<BalanceSummary>(() => {
     let youOwe = 0;
     let youAreOwed = 0;
 
-    expenses.forEach((expense) => {
-      expense.participants.forEach((participant) => {
-        if (participant.userId === '1') { // Current user ID
-          if (participant.amount > 0) {
-            youOwe += participant.amount;
-          } else {
-            youAreOwed += Math.abs(participant.amount);
-          }
-        }
-      });
-    });
+    for (const expense of expenses) {
+      const yourShare = expense.participants.find((participant) => participant.userId === mockUser.id);
+      const ownShare = yourShare?.amount ?? 0;
 
-    return { youOwe, youAreOwed, totalBalance: youAreOwed - youOwe };
-  };
+      if (expense.paidBy === mockUser.id) {
+        youAreOwed += Math.max(expense.amount - ownShare, 0);
+      } else {
+        youOwe += ownShare;
+      }
+    }
+
+    return {
+      youOwe,
+      youAreOwed,
+      totalBalance: youAreOwed - youOwe,
+    };
+  }, [expenses]);
 
   const addExpense = (expense: Expense) => {
     setExpenses((prev) => [...prev, expense]);
-    
-    // Add to activities
+
     const activity: Activity = {
       id: `activity-${Date.now()}`,
       type: 'expense',
+      title: 'Expense added',
+      description: `${expense.description} was added to the ledger.`,
+      amount: expense.amount,
       date: expense.date,
-      data: expense,
       groupId: expense.groupId,
       userId: expense.paidBy,
     };
@@ -43,32 +102,35 @@ export function useExpenses() {
 
   const addGroup = (group: Group) => {
     setGroups((prev) => [...prev, group]);
-    
     const activity: Activity = {
       id: `activity-${Date.now()}`,
       type: 'group_created',
+      title: 'Group created',
+      description: `${group.name} is ready for shared expenses.`,
       date: new Date().toISOString(),
-      data: group,
       groupId: group.id,
-      userId: '1',
+      userId: mockUser.id,
     };
     setActivities((prev) => [activity, ...prev]);
   };
 
-  const balances = calculateBalances();
+  const resetDemoData = async () => {
+    setExpenses(initialState.expenses);
+    setGroups(initialState.groups);
+    setActivities(initialState.activities);
+    await AsyncStorage.removeItem(STORAGE_KEY);
+  };
 
   return {
+    loading,
     expenses,
     groups,
     activities,
     balances,
     addExpense,
     addGroup,
+    resetDemoData,
     setExpenses,
     setGroups,
   };
 }
-
-
-
-

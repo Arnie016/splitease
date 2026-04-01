@@ -7,6 +7,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
     "qa:daily": "bash scripts/daily_qa.sh"
   },
   "dependencies": {
@@ -44,7 +45,13 @@
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
+    "@types/babel__generator": "^7.27.0",
+    "@types/babel__template": "^7.4.4",
+    "@types/babel__traverse": "^7.28.0",
+    "@types/istanbul-lib-report": "^3.0.3",
+    "@types/node": "^25.5.0",
     "@types/react": "~19.1.10",
+    "@types/yargs-parser": "^21.0.3",
     "typescript": "~5.9.2"
   },
   "private": true

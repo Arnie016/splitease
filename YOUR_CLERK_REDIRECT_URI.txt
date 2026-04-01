@@ -1,6 +1,0 @@
-Your Clerk App ID: app_303uvaU3kGIjrr9L4zLwPar2RsO
-
-Your Clerk App Domain: app_303uvaU3kGIjrr9L4zLwPar2RsO.clerk.accounts.dev
-
-Your Redirect URI (use this everywhere):
-https://app_303uvaU3kGIjrr9L4zLwPar2RsO.clerk.accounts.dev/v1/oauth_callback

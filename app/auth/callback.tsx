@@ -12,7 +12,7 @@ export default function AuthCallbackScreen() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       if (!supabase) {
-        router.replace('/auth/sign-in');
+        router.replace('/(tabs)');
         return;
       }
 
@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
-
 
 
 

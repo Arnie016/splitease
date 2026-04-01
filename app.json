@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "SplitEase",
+    "slug": "splitease",
+    "version": "3.2.1",
+    "scheme": "splitease",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "android": {
+      "package": "com.arnaz.split"
+    },
+    "ios": {
+      "bundleIdentifier": "com.arnaz.split"
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
